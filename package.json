@@ -65,5 +65,5 @@
 		"build:front": "tsc -p src/front/tsconfig.json",
 		"test": "npm run build && node --test --test-isolation=none test/*.test.js"
 	},
-	"version": "0.0.2"
+	"version": "0.1.0"
 }

@@ -19,13 +19,14 @@ class Example
 Color()(Example.prototype, 'color')
 initContainerTransformers()
 
-test('accepts only six-digit RGB values and normalises both input formats', async () => {
+test('accepts six-digit RGB values and clears an explicitly empty colour', async () => {
 	const example = new Example()
 	assert.equal(isHexColor(example.color), true)
 	assert.equal(isHexColor('#ABCDEF'), true)
 	for (const format of [HTML, JSON]) {
 		assert.equal(await applyTransformer(example.color, example, 'color', format, INPUT), '#123ABC')
-		for (const value of ['', undefined, '#123', '#ABCDEF12', '#FFFFFF\n', 'red', ['#123ABC']]) {
+		assert.equal(await applyTransformer('', example, 'color', format, INPUT), '')
+		for (const value of [undefined, '#123', '#ABCDEF12', '#FFFFFF\n', 'red', ['#123ABC']]) {
 			assert.equal(isHexColor(value), false)
 			assert.equal(await applyTransformer(value, example, 'color', format, INPUT), IGNORE)
 		}

@@ -35,11 +35,13 @@ function editColor<T extends object>(value: unknown, target: ObjectOrType<T>, pr
 	const color      = isHexColor(value) ? value.toUpperCase() : ''
 	const labelledBy = (scope?.label === 'caption') ? ` aria-labelledby="${field.id}-label"` : ''
 	const style      = color ? ` style="${colorStyle(color)}"` : ''
-	const attributes = ' autocomplete="off" class="color-value"'
+	const classes    = (value === '') ? 'color-value color-checkerboard' : 'color-value'
+	const attributes = ` autocomplete="off" class="${classes}"`
 		+ ` data-color-picker="${escapeHtml(tr('Choose a colour'))}"`
 		+ ` data-color-picker-hue="${escapeHtml(tr('Hue'))}"`
 		+ ` data-color-picker-lightness="${escapeHtml(tr('Lightness'))}"`
 		+ ` data-color-picker-saturation="${escapeHtml(tr('Saturation'))}"`
+		+ ` data-color-picker-transparent="${escapeHtml(tr('Transparent'))}"`
 		+ ` maxlength="7" pattern="#[0-9A-Fa-f]{6}" placeholder="#RRGGBB" spellcheck="false"${style}${labelledBy}`
 
 	return new HtmlResponse(
@@ -50,6 +52,7 @@ function editColor<T extends object>(value: unknown, target: ObjectOrType<T>, pr
 
 function inputColor(value: unknown): string
 {
+	if (value === '') return ''
 	return isHexColor(value)
 		? value.toUpperCase()
 		: IGNORE

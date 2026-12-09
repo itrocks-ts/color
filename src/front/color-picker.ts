@@ -1,6 +1,8 @@
 import { colorForeground } from './hex-color.js'
 import { isHexColor }      from './hex-color.js'
 
+export { colorForeground } from './hex-color.js'
+
 type Hsl = { hue: number, lightness: number, saturation: number }
 
 const attached = new WeakSet<HTMLInputElement>()
@@ -60,6 +62,7 @@ export function attachColorPicker(input: HTMLInputElement): void
 	function refresh(): void
 	{
 		const color = isHexColor(input.value) ? input.value : ''
+		input.classList.toggle('color-checkerboard', input.value === '')
 		input.style.setProperty('--color-background', color)
 		input.style.setProperty('--color-foreground', color ? colorForeground(color) : '')
 		if (picker) {
@@ -78,27 +81,39 @@ export function attachColorPicker(input: HTMLInputElement): void
 	refresh()
 }
 
-function createColorPicker(anchor: HTMLElement, mode: 'auto' | 'manual', onInput: (color: string) => void)
+function createColorPicker(
+	anchor: HTMLElement, mode: 'auto' | 'manual', onInput: (color: string) => void, fallbackColor = ''
+)
 {
 	const document = anchor.ownerDocument
-	const panel    = document.createElement('span')
+	const panel    = document.createElement('div')
+	const firstRow = document.createElement('div')
+	const clear    = document.createElement('button')
 
 	panel.className = 'color-picker-popup'
 	panel.popover   = mode
 	panel.tabIndex  = -1
 	panel.setAttribute('aria-label', anchor.dataset.colorPicker || 'Choose a colour')
 	panel.setAttribute('role', 'group')
-	const hue        = range(panel, anchor.dataset.colorPickerHue        || 'Hue',          0)
+	firstRow.className = 'color-picker-hue-row'
+	panel.append(firstRow)
+	const hue        = range(firstRow, anchor.dataset.colorPickerHue     || 'Hue',          0)
 	const saturation = range(panel, anchor.dataset.colorPickerSaturation || 'Saturation', 100)
 	const lightness  = range(panel, anchor.dataset.colorPickerLightness  || 'Lightness',   50)
 	hue.max          = '360'
 
+	clear.className = 'color-picker-transparent color-checkerboard'
+	clear.type      = 'button'
+	clear.title     = anchor.dataset.colorPickerTransparent || 'Transparent'
+	clear.setAttribute('aria-label', clear.title)
+	firstRow.append(clear)
+
 	let displayedValue: string | undefined
 	let positioning = 0
 
-	function refresh(): string
+	function refresh(initial?: string): string
 	{
-		const selected = toHex(hue.valueAsNumber, saturation.valueAsNumber, lightness.valueAsNumber)
+		const selected = initial ?? toHex(hue.valueAsNumber, saturation.valueAsNumber, lightness.valueAsNumber)
 
 		panel.style.setProperty('--hue',        hue.value)
 		panel.style.setProperty('--lightness',  lightness.value + '%')
@@ -112,13 +127,15 @@ function createColorPicker(anchor: HTMLElement, mode: 'auto' | 'manual', onInput
 	{
 		if (current === displayedValue) return
 		displayedValue = current
-		if (isHexColor(current)) {
-			const color              = fromHex(current)
+		const initial  = isHexColor(current) ? current : fallbackColor
+		if (isHexColor(initial)) {
+			const color              = fromHex(initial)
 			hue.valueAsNumber        = Math.round(color.hue)
 			saturation.valueAsNumber = Math.round(color.saturation)
 			lightness.valueAsNumber  = Math.round(color.lightness)
 		}
-		refresh()
+		clear.setAttribute('aria-pressed', String(current === ''))
+		refresh(isHexColor(initial) ? initial : undefined)
 	}
 
 	function followAnchor(view: Window): void
@@ -131,7 +148,11 @@ function createColorPicker(anchor: HTMLElement, mode: 'auto' | 'manual', onInput
 
 		function update(): void
 		{
-			if (!anchor.isConnected || !panel.matches(':popover-open')) return
+			if (!panel.matches(':popover-open')) return
+			if (!anchor.isConnected) {
+				panel.hidePopover()
+				return
+			}
 			positioning = view.requestAnimationFrame(update)
 
 			const viewport = view.visualViewport
@@ -172,7 +193,12 @@ function createColorPicker(anchor: HTMLElement, mode: 'auto' | 'manual', onInput
 	function open(color: string): void
 	{
 		if (panel.matches(':popover-open')) return
-		anchor.after(panel)
+		if (mode === 'auto') {
+			document.body.append(panel)
+		}
+		else {
+			anchor.after(panel)
+		}
 		sync(color)
 		panel.showPopover()
 		if (document.defaultView) {
@@ -190,7 +216,13 @@ function createColorPicker(anchor: HTMLElement, mode: 'auto' | 'manual', onInput
 	panel.addEventListener('input', event => {
 		event.stopPropagation()
 		displayedValue = refresh()
+		clear.setAttribute('aria-pressed', 'false')
 		onInput(displayedValue)
+	})
+	clear.addEventListener('click', () => {
+		sync('')
+		onInput('')
+		panel.dispatchEvent(new Event('change', { bubbles: true }))
 	})
 	panel.addEventListener('change', event => { event.stopPropagation() })
 	return { open, panel, sync }
@@ -220,13 +252,15 @@ function fromHex(hex: string): Hsl
 	}
 }
 
-export function openColorPicker(anchor: HTMLElement, color: string, onInput: (color: string) => void): void
+export function openColorPicker(
+	anchor: HTMLElement, color: string, onInput: (color: string) => void, fallbackColor = ''
+): void
 {
 	createColorPicker(anchor, 'auto', selected => {
-		if (selected === color) return
+		if (selected && (selected === color)) return
 		color = selected
 		onInput(selected)
-	}).open(color)
+	}, fallbackColor).open(color)
 }
 
 function range(panel: HTMLElement, label: string, value: number): HTMLInputElement

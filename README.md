@@ -40,7 +40,7 @@ uppercase and ignore other submissions. `isHexColor(value)` tests the same forma
 
 Focus the field to open the picker. It opens beside the field when space permits, then tries above it and below
 it. The picker follows the field as the surrounding layout moves or resizes. Each slider thumb shows the colour
-under it. The panel stays open while you use the field or the sliders.
+under it. The panel stays open while you use the field or the sliders. The chequered button beside the hue slider clears the colour.
 
 ## Use with it.rocks
 
@@ -58,4 +58,8 @@ Load `@itrocks/color/color-picker.css` for the picker and the colour fields. Imp
 
 Call `openColorPicker(anchor, color, onInput)` to open the same picker from a button or another element. Pass the
 element to position the popup beside, the current hexadecimal colour and a callback that receives each new colour.
+An empty string represents transparency. Pass a fourth argument to initialise the sliders from an inherited colour
+while the current value is empty.
+Use `colorForeground(hex)` from the same entry point to choose a contrasting black or white foreground for
+a six-digit hexadecimal background. The picker uses this function for its own swatches.
 Serve [demo.html](demo.html) over HTTP to try both modes.

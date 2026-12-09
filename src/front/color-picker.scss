@@ -35,7 +35,16 @@ input.color-value {
 	color: var(--color-foreground, inherit);
 }
 
+.color-checkerboard {
+	background-image: conic-gradient(#ddd 25%, #fff 0 50%, #ddd 0 75%, #fff 0);
+	background-size: 8px 8px;
+}
+
 .color-picker-popup {
+	$track-height: 1.15rem;
+
+	background: Canvas;
+	color: CanvasText;
 	border: 1px solid GrayText;
 	border-radius: .4rem;
 	box-shadow: 0 .25rem .75rem #0003;
@@ -45,8 +54,31 @@ input.color-value {
 	padding: .75rem;
 	width: min(15rem, calc(100vw - 1rem));
 
-	> input {
-		$track-height: 1.15rem;
+	.color-picker-hue-row {
+		align-items: center;
+		display: flex;
+		gap: .4rem;
+	}
+
+	.color-picker-hue-row > input[type='range'] {
+		background: linear-gradient(90deg, red, yellow, lime, cyan, blue, magenta, red);
+		margin-top: 0;
+	}
+
+	.color-picker-transparent {
+		block-size: $track-height;
+		border: 1px solid GrayText;
+		border-radius: .25rem;
+		box-sizing: border-box;
+		cursor: pointer;
+		flex: 0 0 $track-height;
+		inline-size: $track-height;
+		padding: 0;
+
+		&[aria-pressed='true'] { box-shadow: inset 0 0 0 1px CanvasText; }
+	}
+
+	input[type='range'] {
 		$track-inner-height: calc($track-height - 2px);
 		$thumb-size: calc($track-inner-height - 2px);
 
@@ -67,13 +99,10 @@ input.color-value {
 		display: block;
 		height: $track-height;
 		margin: .6rem 0 0;
+		min-inline-size: 0;
 		padding: 0;
 		width: 100%;
 
-		&:first-child {
-			background: linear-gradient(90deg, red, yellow, lime, cyan, blue, magenta, red);
-			margin-top: 0;
-		}
 
 		&:nth-child(2) {
 			background: linear-gradient(90deg,
