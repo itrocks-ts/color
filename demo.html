@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Colour picker demo</title>
+	<link rel="stylesheet" href="./color-picker.css">
+	<script type="module">
+		import { attachColorPicker, openColorPicker } from './color-picker.js'
+
+		const button = document.querySelector('button')
+		let   color  = '#1D4ED8'
+		button.style.backgroundColor = color
+		button.onclick = () => openColorPicker(button, color, selected => {
+			color = selected
+			button.style.backgroundColor = color
+		})
+
+		attachColorPicker(document.querySelector('#color'))
+	</script>
+</head>
+<body>
+	<p><button type="button"><span style="background: Canvas; color: CanvasText">Choose a colour</span></button></p>
+	<p><label for="color">Hex colour</label> <input id="color" value="#16A34A" maxlength="7" spellcheck="false"></p>
+</body>
+</html>

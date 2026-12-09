@@ -1,0 +1,11 @@
+/.idea
+/build.d.ts
+/build.js
+/cjs
+/color-picker.css
+/color-picker.d.ts
+/color-picker.js
+/hex-color.d.ts
+/hex-color.js
+/node_modules
+/package-lock.json

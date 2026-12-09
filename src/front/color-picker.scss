@@ -1,0 +1,102 @@
+@layer itrocks-output {
+	:where(div[data-color-value]) {
+		border: 1px solid #f8f8f8;
+		border-radius: 4px;
+		padding: 6px;
+	}
+}
+
+:where(table.objects > tbody > tr > td:has(> span[data-color-list])) {
+	isolation: isolate;
+	position: relative;
+
+	> span[data-color-list] {
+		color: var(--color-foreground);
+
+		&::before {
+			background-color: var(--color-background);
+			content: '';
+			inset: 3px;
+			pointer-events: none;
+			position: absolute;
+			z-index: -1;
+		}
+	}
+}
+
+div[data-color-value] {
+	background: linear-gradient(var(--color-background, transparent), var(--color-background, transparent)) center / calc(100% - 4px) calc(100% - 4px) no-repeat #f4f4f4;
+	color: var(--color-foreground);
+}
+
+input.color-value {
+	background-color: var(--color-background, Field);
+	box-shadow: inset 0 0 0 2px #fff;
+	color: var(--color-foreground, inherit);
+}
+
+.color-picker-popup {
+	border: 1px solid GrayText;
+	border-radius: .4rem;
+	box-shadow: 0 .25rem .75rem #0003;
+	box-sizing: border-box;
+	inset: auto;
+	margin: 0;
+	padding: .75rem;
+	width: min(15rem, calc(100vw - 1rem));
+
+	> input {
+		$track-height: 1.15rem;
+		$track-inner-height: calc($track-height - 2px);
+		$thumb-size: calc($track-inner-height - 2px);
+
+		@mixin thumb {
+			background: var(--thumb-color);
+			border: 1px solid var(--thumb-border);
+			border-radius: 50%;
+			box-sizing: border-box;
+			height: $thumb-size;
+			width: $thumb-size;
+		}
+
+		appearance: none;
+		border: 1px solid GrayText;
+		border-radius: .75rem;
+		box-sizing: border-box;
+		cursor: pointer;
+		display: block;
+		height: $track-height;
+		margin: .6rem 0 0;
+		padding: 0;
+		width: 100%;
+
+		&:first-child {
+			background: linear-gradient(90deg, red, yellow, lime, cyan, blue, magenta, red);
+			margin-top: 0;
+		}
+
+		&:nth-child(2) {
+			background: linear-gradient(90deg,
+				hsl(var(--hue) 0% var(--lightness)), hsl(var(--hue) 100% var(--lightness))
+			);
+		}
+
+		&:last-child {
+			background: linear-gradient(90deg, black, hsl(var(--hue) var(--saturation) 50%), white);
+		}
+
+		&::-webkit-slider-runnable-track {
+			height: $track-inner-height;
+		}
+
+		&::-webkit-slider-thumb {
+			@include thumb;
+			appearance: none;
+			margin-top: 1px;
+		}
+
+		&::-moz-range-thumb {
+			@include thumb;
+		}
+	}
+}

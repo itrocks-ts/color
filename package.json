@@ -1,0 +1,69 @@
+{
+	"author": {
+		"name": "Baptiste Pillot",
+		"email": "baptiste@pillot.fr"
+	},
+	"dependencies": {
+		"@itrocks/build": "latest",
+		"@itrocks/class-type": "latest",
+		"@itrocks/decorator": "latest",
+		"@itrocks/form-controls": "latest",
+		"@itrocks/template": "latest",
+		"@itrocks/transformer": "latest",
+		"@itrocks/translate": "latest"
+	},
+	"description": "Displays and edits hexadecimal colour properties with a lightweight colour picker",
+	"devDependencies": {
+		"@itrocks/core-transformers": "latest",
+		"sass": "^1.95",
+		"typescript": "^7.0"
+	},
+	"engines": {
+		"node": ">=24"
+	},
+	"exports": {
+		".": "./cjs/color.js",
+		"./build.js": "./build.js",
+		"./color-picker.css": "./color-picker.css",
+		"./color-picker.js": "./color-picker.js"
+	},
+	"files": [
+		"LICENSE",
+		"README.md",
+		"build.js",
+		"cjs",
+		"color-picker.css",
+		"color-picker.d.ts",
+		"color-picker.js",
+		"config.yaml",
+		"demo.html",
+		"fr-FR.csv",
+		"hex-color.js",
+		"!*.map"
+	],
+	"homepage": "https://it.rocks",
+	"keywords": [
+		"backend",
+		"color",
+		"decorator",
+		"form",
+		"front-end",
+		"hexadecimal",
+		"it.rocks",
+		"swatch",
+		"transformer"
+	],
+	"license": "ISC",
+	"name": "@itrocks/color",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/itrocks-ts/color.git"
+	},
+	"scripts": {
+		"build": "tsc && npm run build:css && npm run build:front",
+		"build:css": "sass --no-source-map src/front/color-picker.scss:color-picker.css",
+		"build:front": "tsc -p src/front/tsconfig.json",
+		"test": "npm run build && node --test --test-isolation=none test/*.test.js"
+	},
+	"version": "0.0.2"
+}
